@@ -26,8 +26,9 @@ if ($db->connect_errno) {
 
 $db->set_charset('utf8mb4');
 
-function h($value): string
+function xss_remove($value): string
 {
+    //Dùng hàm này để loại bỏ XSS
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
@@ -47,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $password = (string) ($_POST['password'] ?? '');
 
     if ($vulnerable) {
+        //Chế độ sẽ bị hack, không chống SQL injection
         $sql = "SELECT id, username, full_name FROM users "
             . "WHERE username='$username' AND password='$password' LIMIT 1";
         $result = $db->query($sql);
@@ -56,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             $notice = 'SQL lỗi: ' . $db->error;
         }
     } else {
+        //Chế độ bảo mật, có chống SQL injection
         $statement = $db->prepare(
             'SELECT id, username, full_name FROM users WHERE username = ? AND password = ? LIMIT 1'
         );
@@ -135,9 +138,9 @@ if (!$currentUser) {
         <h1>WebSec Lab — PHP + MySQL</h1>
         <p>
             Đăng nhập:
-            <b><?= h($currentUser['full_name']) ?></b>
-            (<?= h($currentUser['username']) ?>, ID <?= (int) $currentUser['id'] ?>,
-            <?= h($currentUser['role']) ?>)
+            <b><?= xss_remove($currentUser['full_name']) ?></b>
+            (<?= xss_remove($currentUser['username']) ?>, ID <?= (int) $currentUser['id'] ?>,
+            <?= xss_remove($currentUser['role']) ?>)
             · <a href="hack_demo.php?reset=1">Đăng xuất/reset</a>
         </p>
         <p class="warn">
@@ -153,17 +156,17 @@ if (!$currentUser) {
     </header>
 
     <?php if ($notice): ?>
-        <p role="status"><?= h($notice) ?></p>
+        <p role="status"><?= xss_remove($notice) ?></p>
     <?php endif; ?>
 
     <section class="box">
         <h2>Chế độ demo</h2>
         <p>
             <a href="hack_demo.php">An toàn (prepared statement + output encoding)</a>
-            · <a href="hack_demo.php?vuln=1">Vulnerable (chỉ bật trong lớp)</a>
+            · <a href="hack_demo.php?vuln=1">Hack (chỉ bật trong lớp)</a>
         </p>
         <p>
-            Trong vulnerable mode, đăng nhập ghép input vào SQL và kết quả tìm kiếm
+            Trong hack mode, đăng nhập ghép input vào SQL và kết quả tìm kiếm
             được in thô. Dùng reset để đổi lại tài khoản mặc định.
         </p>
     </section>
@@ -171,7 +174,7 @@ if (!$currentUser) {
     <section class="box">
         <h2>Lab 1 — SQL injection trên truy vấn đăng nhập</h2>
         <p>
-            Tài khoản mẫu <code>student / student123</code>. Ở vulnerable mode, thử
+            Tài khoản mẫu <code>student / student123</code>. Ở Hack mode, thử
             tên <code>' OR '1'='1' #</code> và mật khẩu bất kỳ; quan sát cấu trúc query.
             Ở chế độ an toàn, input đi qua prepared statement.
         </p>
@@ -209,8 +212,8 @@ if (!$currentUser) {
 
             <?php if ($profile): ?>
                 <p>
-                    Hồ sơ: <?= h($profile['full_name']) ?> —
-                    <?= h($profile['email']) ?> — <?= h($profile['role']) ?>
+                    Hồ sơ: <?= xss_remove($profile['full_name']) ?> —
+                    <?= xss_remove($profile['email']) ?> — <?= xss_remove($profile['role']) ?>
                 </p>
             <?php else: ?>
                 <p>Không tìm thấy.</p>
@@ -230,7 +233,7 @@ if (!$currentUser) {
             <?php if ($vulnerable): ?>
                 <input type="hidden" name="vuln" value="1">
             <?php endif; ?>
-            <input name="q" placeholder="Tìm sản phẩm" value="<?= h($_GET['q'] ?? '') ?>">
+            <input name="q" placeholder="Tìm sản phẩm" value="<?= xss_remove($_GET['q'] ?? '') ?>">
             <button>Tìm</button>
         </form>
 
@@ -238,7 +241,7 @@ if (!$currentUser) {
             <?php $query = (string) $_GET['q']; ?>
             <p>
                 Kết quả tìm kiếm cho:
-                <?= $vulnerable ? $query : h($query) ?>
+                <?= $vulnerable ? $query : xss_remove($query) ?>
             </p>
             <ul>
                 <?php
@@ -246,7 +249,7 @@ if (!$currentUser) {
                 while ($product = $products->fetch_assoc()):
                 ?>
                     <li>
-                        <?= h($product['name']) ?> —
+                        <?= xss_remove($product['name']) ?> —
                         <?= number_format((float) $product['price'], 0, ',', '.') ?> ₫
                     </li>
                 <?php endwhile; ?>
