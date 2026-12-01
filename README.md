@@ -21,16 +21,7 @@
 
 Tất cả là dữ liệu hoàn toàn hư cấu, dùng miền `.test`. Mật khẩu lưu dạng plaintext chỉ để sinh viên quan sát lỗi thiết kế trong lab; không dùng mẫu lưu trữ này cho ứng dụng thật.
 
-## Chạy demo 60 phút
 
-| Thời lượng | Hoạt động | Trọng tâm |
-|---|---|---|
-| 0–5 phút | Nêu phạm vi lab localhost, xác thực và phân quyền | Quy tắc thử nghiệm có ủy quyền |
-| 5–17 phút | Đăng nhập ở chế độ vulnerable và an toàn | SQL injection; so sánh nối chuỗi với prepared statement |
-| 17–29 phút | Mở hồ sơ ID 1, 2, 3 và đổi ID | IDOR; kiểm tra quyền mỗi lần truy cập đối tượng |
-| 29–42 phút | Tìm kiếm ở hai chế độ | Reflected XSS; output encoding |
-| 42–52 phút | Nhấn liên kết đổi email | CSRF; thao tác thay đổi trạng thái và token |
-| 52–60 phút | Nhóm ghi nguyên nhân, tác động, cách sửa | Mỗi nhóm đề xuất kiểm soát và cách xác minh |
 
 ## Cách thử an toàn
 
